@@ -30,7 +30,12 @@ import { Event } from './event.js';
 
             trackedElementsSet.add(button);
             button.addEventListener('click', function (event) {
-                const eventData = new Event('button_click', maxScroll, getDuration(), event.currentTarget);
+                const button = event.currentTarget;
+                const form = event.currentTarget.closest('form');
+
+                const eventName = (form && button.type === 'submit') ? 'form_submit' : 'button_click';
+                const eventData = new Event(eventName, maxScroll, getDuration(), button, form);
+
                 eventData.send();
             });
 

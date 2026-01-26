@@ -8,9 +8,10 @@ export class Event {
      * @param {number} duration
      * @param {HTMLElement} element 
      */
-    constructor(name, scroll = 0, duration = 0, element = null) {
+    constructor(name, scroll = 0, duration = 0, element = null, form = null) {
         this.name = name;
         this.element = element;
+        this.form = form;
         this.scroll = scroll;
         this.duration = duration;
         this.url = window.location.href;
@@ -52,13 +53,48 @@ export class Event {
             screen_width: this.screenWidth,
             screen_height: this.screenHeight,
 
-            element: this.element ? {
-                tagName: this.element.tagName,
-                id: this.element.id || null,
-                classes: this.element.className || null,
-                text: this.element.innerText || this.element.value || null
-            } : null
+            // HTML Element Info
+            metadata: {
+                element: this.element ? {
+                    tagName: this.element.tagName,
+                    id: this.element.id || null,
+                    name: this.element.name || null,
+                    text: this.element.innerText || this.element.value || null
+                } : null,
+                form: this.form ? {
+                    id: this.form.id || null,
+                    name: this.form.name || null,
+                    action: this.form.action || null,
+                    fields: this.__getFormFields()
+                } : null
+            }
         };
+    }
+
+    __getFormFields() {
+        if (!this.form || !this.form.elements) {
+            return null;
+        }
+
+        return Array.from(this.form.elements).map(element => {
+            if (!element.name) {
+                return null;
+            }
+
+            if (element.type === 'password') {
+                return {
+                    name: element.name,
+                    type: element.type,
+                    value: element.value.length > 0 ? '*****' : ''
+                };
+            }
+
+            return {
+                name: element.name,
+                type: element.type,
+                value: element.value
+            };
+        }).filter(Boolean)
     }
 
     send() {
@@ -70,6 +106,7 @@ export class Event {
                 'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Prefer': 'return=minimal'
             },
+            keepalive: true,
             body: JSON.stringify(this.toJSON())
         }).catch(err => console.error('Error sending event data:', err));
     }
