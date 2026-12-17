@@ -52,6 +52,11 @@ The script can be loaded `async` or `defer`, it also works when it is added afte
 -   Bots, automated browsers and prerendered pages are not tracked.
 -   Visitors with Do Not Track or Global Privacy Control enabled are not tracked.
 
+## Documentation
+
+-   [`docs/data-plan.md`](docs/data-plan.md): analysis of the collected data and the plan to improve it.
+-   [`supabase/`](supabase/): SQL from that plan (cleanup, schema migration, views). Not applied yet, test on a Supabase branch first.
+
 ## Development
 
 ```bash
